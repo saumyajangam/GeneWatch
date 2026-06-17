@@ -1,0 +1,1156 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HepatoAI | Liver Cancer Predictive Portal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Required for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+        }
+
+        .auth-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .auth-banner {
+            flex: 1;
+            background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+        }
+
+        .auth-form-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+        }
+
+        .auth-box h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 1.5rem 0;
+        }
+
+        .nav-link {
+            display: flex;
+            padding: 0.85rem 1.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            border-right: 3px solid transparent;
+            transition: 0.2s ease;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            background: #F1F5F9;
+            color: var(--primary);
+            border-right-color: var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-wrapper {
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .upload-area {
+            border: 2px dashed #CBD5E1;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            display: block;
+            cursor: pointer;
+            background: #F8FAFC;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FCA5A5;
+        }
+
+        .badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #F8FAFC;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .download-report-area {
+            margin-top: 30px;
+            text-align: center;
+            padding: 2rem;
+            background: #EEF2FF;
+            border-radius: 8px;
+            border: 2px dashed #CBD5E1;
+        }
+
+        .btn-sm-outline {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            color: #475569;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-sm-outline:hover {
+            background: #E2E8F0;
+            color: #0F172A;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        /* ── Result card top-border helpers ───────────────────────────────── */
+        /* FIX: Moved Jinja2 inline style border logic to dedicated CSS classes
+           to avoid VS Code CSS linter errors at Ln 603 / 621 / 775            */
+        .result-border-safe {
+            border-top: 5px solid #10B981;
+            padding-top: 15px;
+            margin-top: -10px;
+        }
+
+        .result-border-danger {
+            border-top: 5px solid #EF4444;
+            padding-top: 15px;
+            margin-top: -10px;
+        }
+
+        /* ── Diagnosis outcome colour helpers ─────────────────────────────── */
+        .diagnosis-safe {
+            color: #10B981;
+            margin: 0;
+        }
+
+        .diagnosis-danger {
+            color: #EF4444;
+            margin: 0;
+        }
+
+        /* ── History table badge helpers ──────────────────────────────────── */
+        .badge-cancer {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .badge-safe {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        /* ── Clinical recommendation block helpers (Ln 820 fix) ───────────
+           Replaces Jinja2 background/border-left inside style="" which
+           caused 6 CSS linter errors. Use class on the div instead.     ── */
+        .rec-block-safe {
+            margin-top: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            background: #F0FDF4;
+            border-left: 4px solid #10B981;
+        }
+
+        .rec-block-danger {
+            margin-top: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            background: #FFF1F2;
+            border-left: 4px solid #EF4444;
+        }
+
+        @media (max-width: 768px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if not logged_in %}
+
+    <div class="auth-container">
+
+        <div class="auth-banner">
+            <h1 style="font-size:3rem; margin:0;">HepatoAI</h1>
+
+            <p style="font-size:1.25rem;">
+                Advanced AI Liver Cancer Detection utilizing
+                TCGA Pipeline Transcriptomic Gene Signatures.
+            </p>
+        </div>
+
+        <div class="auth-form-container">
+
+            <!-- LOGIN VIEW -->
+            <div class="auth-box" id="login-box">
+
+                <h2>Doctor Portal Login</h2>
+
+                <p style="color:var(--text-muted)">
+                    Secure access to your dashboard.
+                </p>
+
+                {% if error %}
+                <div class="alert">{{ error }}</div>
+                {% endif %}
+
+                <form action="/login" method="POST">
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="username" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+
+                    <button class="btn btn-primary btn-block">
+                        Sign In
+                    </button>
+                </form>
+
+                <div style="text-align:center; margin-top:20px;">
+                    New?
+
+                    <span style="color:var(--primary); cursor:pointer; font-weight:600;"
+                        onclick="document.getElementById('login-box').style.display='none'; document.getElementById('register-box').style.display='block';">
+                        Register Doctor Account
+                    </span>
+                </div>
+            </div>
+
+            <!-- REGISTER VIEW -->
+            <div class="auth-box" id="register-box" style="display:none;">
+
+                <h2>Register Doctor</h2>
+
+                <form action="/register" method="POST">
+
+                    <div class="grid-2">
+
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="username" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Role</label>
+                        <input type="text" name="role" class="form-control" placeholder="e.g. Hepatologist" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+
+                    <button class="btn btn-primary btn-block">
+                        Create Account
+                    </button>
+
+                    <div style="text-align:center; margin-top:20px; cursor:pointer; font-weight:600; color:var(--primary);"
+                        onclick="document.getElementById('register-box').style.display='none'; document.getElementById('login-box').style.display='block';">
+                        ← Back to Login
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="sidebar">
+
+        <div class="sidebar-header">
+            🧬 HepatoAI
+        </div>
+
+        <div class="nav-links">
+
+            <div class="nav-link nav-patient" onclick="showView('patient')">
+                📋 New Patient
+            </div>
+
+            <div class="nav-link nav-upload" onclick="showView('upload')">
+                🔬 Request ML Predict
+            </div>
+
+            <a href="/reports" class="nav-link nav-history" style="color:inherit">
+                🕰️ Evaluation History
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+
+            <div style="color:var(--text-muted); font-size:0.87rem;">
+                Logged in:
+            </div>
+
+            <div style="font-weight:600;">
+                Dr. {{ current_user }}
+            </div>
+
+            <a href="/logout"
+                style="color:#EF4444; font-size:0.85rem; font-weight:600; text-decoration:none; display:block; margin-top:10px;">
+                Logout Account
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div class="header">
+
+            <strong style="font-size:1.2rem;">
+                Diagnostic Hub
+            </strong>
+
+            <span
+                style="background:#D1FAE5; color:#065F46; padding:4px 12px; border-radius:999px; font-size:0.85rem; font-weight:600;">
+                System Online
+            </span>
+        </div>
+
+        <div class="content-wrapper">
+
+            {% if error %}
+            <div class="alert">⚠️ {{ error }}</div>
+            {% endif %}
+
+            <!-- ══════════════════════════════════════════════════════════════════
+             PATIENT REGISTRATION
+        ══════════════════════════════════════════════════════════════════════ -->
+            <div id="view-patient" style="display:none;" class="card">
+
+                <h2 style="margin-top:0;">
+                    Register New Patient Profile
+                </h2>
+
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-top:-10px; margin-bottom:20px;">
+                    Fill in the patient demographics below. A unique Patient ID is auto-generated
+                    and will refresh each time you open this form.
+                </p>
+
+                <div class="grid-2">
+
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="pt_name" class="form-control" placeholder="e.g. John Doe"
+                            autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Auto-Generated Patient ID</label>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" id="pt_id" class="form-control" disabled
+                                style="background:#F1F5F9; font-weight:bold; font-family:monospace; letter-spacing:1px;">
+                            <button type="button" class="btn btn-primary"
+                                style="white-space:nowrap; padding:0.75rem 1rem;" onclick="refreshPatientID()"
+                                title="Generate a new Patient ID">
+                                🔄 New ID
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="pt_dob" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Biological Sex</label>
+
+                        <select class="form-control" id="pt_sex">
+                            <option value="">-- Select --</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Prefer not say</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select class="form-control" id="pt_blood">
+                            <option value="">-- Select --</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+                            <option>Unknown</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="pt_phone" class="form-control" placeholder="+1 (555) 000-0000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Referring Physician</label>
+                        <input type="text" id="pt_ref" class="form-control" placeholder="Dr. Name (optional)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pre-existing Conditions (hold Ctrl / Cmd to select multiple)</label>
+
+                    <select multiple class="form-control" id="pt_conditions" style="height:120px;">
+                        <option>None</option>
+                        <option>Cirrhosis</option>
+                        <option>Hepatitis B</option>
+                        <option>Hepatitis C</option>
+                        <option>NAFLD</option>
+                        <option>Alcoholic Liver Disease</option>
+                        <option>Diabetes Mellitus Type 2</option>
+                        <option>Hypertension</option>
+                        <option>Obesity</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Clinical Notes (optional)</label>
+                    <textarea id="pt_notes" class="form-control" rows="3" style="resize:vertical;"
+                        placeholder="Any additional clinical observations..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top:20px; float:right;" onclick="savePatient()">
+                    Save and Continue →
+                </button>
+
+                <div style="clear:both;"></div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════════════
+             UPLOAD / PREDICT
+        ══════════════════════════════════════════════════════════════════════ -->
+            <div id="view-upload" style="display:none;" class="card">
+
+                <h2 style="margin-top:0;">
+                    Upload TCGA Gene Expression Data
+                </h2>
+
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-top:-10px; margin-bottom:20px;">
+                    Submit the patient's transcriptomic profile for pipeline analysis.
+                    Accepted formats: <strong>.csv</strong>, <strong>.xlsx</strong>, <strong>.txt</strong>.
+                </p>
+
+                <!-- Patient context banner shown after registration -->
+                <div id="upload-patient-banner"
+                    style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:12px 16px; margin-bottom:20px; display:none;">
+                    <span style="font-weight:600; color:#1D4ED8;">Patient on record:</span>
+                    <span id="upload-pt-name" style="margin-left:8px; color:var(--text-main);"></span>
+                    &nbsp;|&nbsp;
+                    <span style="font-weight:600; color:#1D4ED8;">ID:</span>
+                    <span id="upload-pt-id"
+                        style="margin-left:8px; font-family:monospace; color:var(--text-main);"></span>
+                </div>
+
+                <form action="/predict" method="POST" enctype="multipart/form-data">
+
+                    <input type="hidden" name="patient_name_hidden" id="patient_name_hidden">
+
+                    <input type="hidden" name="patient_id_hidden" id="patient_id_hidden">
+
+                    <label class="upload-area" for="geneFile">
+
+                        <div style="font-size:3rem;">📁</div>
+
+                        <h3 id="filename-txt">
+                            Click to Browse or Drag File Here
+                        </h3>
+
+                        <p style="color:var(--text-muted); font-size:0.85rem; margin:0;">
+                            Supported: .csv &nbsp;|&nbsp; .xlsx &nbsp;|&nbsp; .txt
+                        </p>
+
+                        <input type="file" name="file" id="geneFile" accept=".csv,.xlsx,.txt"
+                            onchange="updateFileName(this)" required>
+                    </label>
+
+                    <button type="submit" class="btn btn-primary btn-block"
+                        style="margin-top:20px; font-size:1.1rem; padding:15px;">
+                        🚀 Run Pipeline Prediction
+                    </button>
+                </form>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════════════
+             RESULT PAGE
+             FIX: Removed Jinja2 conditional from inside style="" attributes
+             which caused VS Code CSS linter errors at Ln 603 & 621.
+             Now uses pre-defined CSS classes (.result-border-safe /
+             .result-border-danger  and  .diagnosis-safe / .diagnosis-danger).
+        ══════════════════════════════════════════════════════════════════════ -->
+            <div id="view-result" style="display:none;" class="card">
+
+                {% if result %}
+
+                <div id="pdf-content" style="padding:10px; background:white;">
+
+                    {# ── Top border: use CSS class instead of Jinja2 inside style= ── #}
+                    {% set is_safe = (result == 'MINIMAL CANCER RISK' or result == 'LOW CANCER RISK') %}
+                    <div class="{{ 'result-border-safe' if is_safe else 'result-border-danger' }}">
+
+                        <h2 style="text-align:center; color:var(--primary); margin-bottom:20px; display:none;"
+                            id="pdf-title">
+                            HepatoAI Official Diagnostic Report
+                        </h2>
+
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+
+                            <div>
+                                <div
+                                    style="color:var(--text-muted); font-weight:600; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.5px;">
+                                    Diagnosis Outcome
+                                </div>
+
+                                {# ── Text colour: use CSS class instead of Jinja2 inside style= ── #}
+                                <h1 class="{{ 'diagnosis-safe' if is_safe else 'diagnosis-danger' }}">
+                                    {{ result }}
+                                </h1>
+                            </div>
+
+                            <div style="text-align:right;">
+
+                                <h1 style="margin:0;">
+                                    {{ "%.2f"|format((risk or 0) * 100) }}%
+                                </h1>
+
+                                <div
+                                    style="color:var(--text-muted); font-weight:600; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.5px;">
+                                    Machine Risk Score
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3"
+                            style="background:#F8FAFC; padding:1.5rem; border-radius:8px; margin-top:20px;">
+
+                            <div>
+                                <div
+                                    style="font-weight:600; color:var(--text-muted); font-size:0.8rem; text-transform:uppercase;">
+                                    Risk Category
+                                </div>
+
+                                <div style="font-weight:bold; font-size:1.1rem; margin-top:4px;">
+                                    {{ level }}
+                                </div>
+                            </div>
+
+                            <div>
+                                <div
+                                    style="font-weight:600; color:var(--text-muted); font-size:0.8rem; text-transform:uppercase;">
+                                    Disease Stage
+                                </div>
+
+                                <div style="font-weight:bold; font-size:1.1rem; margin-top:4px;">
+                                    {% if risk < 0.3 %} Stage 1 (Early) {% elif risk < 0.7 %} Stage 2 (Moderate) {% else
+                                        %} Stage 3 (Advanced) {% endif %} </div>
+                                </div>
+
+                                <div>
+                                    <div
+                                        style="font-weight:600; color:var(--text-muted); font-size:0.8rem; text-transform:uppercase;">
+                                        Patient Info
+                                    </div>
+
+                                    <div id="rx_name" style="font-weight:bold; font-size:1.1rem; margin-top:4px;">
+                                        {{ current_patient if current_patient else 'Unknown' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ── Recommendation block ── -->
+                            <div class="{{ 'rec-block-safe' if is_safe else 'rec-block-danger' }}">
+                                <strong>Clinical Recommendation:</strong>
+                                {% if is_safe %}
+                                No malignant hepatocellular markers detected. Schedule routine follow-up
+                                in 6 months. Continue standard hepatoprotective care protocol.
+                                {% else %}
+                                Elevated HCC risk markers detected. Recommend immediate multidisciplinary
+                                oncology review, contrast-enhanced CT/MRI imaging, and AFP serum assay
+                                confirmation within 72 hours.
+                                {% endif %}
+                            </div>
+
+                            <div style="margin-top:30px;">
+
+                                <h3 style="border-bottom:1px solid #E2E8F0; padding-bottom:10px;">
+                                    Pipeline ML Analytics
+                                </h3>
+
+                                <p style="color:var(--text-muted); font-size:0.9rem;">
+                                    Diagnostic metrics served from predict.py pipeline output.
+                                </p>
+
+                                <div class="grid-2">
+
+                                    {% if roc_image %}
+                                    <img src="/output/{{ roc_image }}?t={{ timestamp }}" alt="ROC Curve"
+                                        style="width:100%; border-radius:8px; border:1px solid #E2E8F0;">
+                                    {% endif %}
+
+                                    {% if heatmap_image %}
+                                    <img src="/output/{{ heatmap_image }}?t={{ timestamp }}" alt="Gene Heatmap"
+                                        style="width:100%; border-radius:8px; border:1px solid #E2E8F0;">
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+                            <!-- ── Report meta footer (visible in PDF) ── -->
+                            <div
+                                style="margin-top:30px; padding-top:15px; border-top:1px solid #E2E8F0; font-size:0.8rem; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                                <span>Generated by HepatoAI &nbsp;|&nbsp; TCGA Transcriptomic Pipeline v2</span>
+                                <span id="report-timestamp"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DOWNLOAD REPORT BUTTON -->
+                    <div class="download-report-area" id="download-ui-area">
+
+                        <h3 style="margin-top:0;">
+                            Generate Clinical Documentation
+                        </h3>
+
+                        <p style="color:var(--text-muted); margin-bottom:20px;">
+                            Download a printable high-quality PDF diagnostic report for the patient's records.
+                        </p>
+
+                        <button onclick="downloadPDF()" class="btn btn-primary"
+                            style="padding:12px 24px; font-size:1.1rem;" id="dl-btn">
+                            📥 Download PDF Report
+                        </button>
+
+                        <div id="dl-loading"
+                            style="display:none; color:var(--primary); font-weight:bold; margin-top:10px;">
+                            Generating PDF… Please wait…
+                        </div>
+                    </div>
+
+                    {% endif %}
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════════════
+             HISTORY / REPORTS
+             FIX: Removed Jinja2 conditionals from inside style="" attributes
+             on badge <span> elements (Ln 775). Now uses pre-defined CSS
+             classes (.badge-cancer / .badge-safe) to set badge colours.
+        ══════════════════════════════════════════════════════════════════════ -->
+                <div id="view-history" style="display:none;" class="card">
+
+                    <h2 style="margin-top:0;">
+                        Prediction Log
+                    </h2>
+
+                    <table>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Name</th>
+                            <th>Result</th>
+                            <th>Risk %</th>
+                            <th>Level</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+
+                        {% if reports is defined %}
+
+                        {% for r in reports %}
+
+                        <tr>
+
+                            <td style="font-family:monospace;">
+                                #{{ r[0] }}
+                            </td>
+
+                            <td style="font-weight:500; color:var(--text-main);">
+                                {{ r[4] if r|length > 4 else "Unknown Profile" }}
+                            </td>
+
+                            <td>
+                                {# FIX: badge colour now applied via CSS class, not inline Jinja2 style= #}
+                                {% set is_safe_row = ('MINIMAL' in r[1] or 'LOW' in r[1]) %}
+                                <span class="badge {{ 'badge-safe' if is_safe_row else 'badge-cancer' }}">
+                                    {{ r[1] }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ "%.1f"|format((r[2] or 0)*100) }}%
+                            </td>
+
+                            <td>
+                                {{ r[3] }}
+                            </td>
+
+                            <td style="color:var(--text-muted); font-size:0.85rem;">
+                                {{ r[5] if r|length > 5 else "—" }}
+                            </td>
+
+                            <td>
+                                <button onclick="viewPastReport('{{ r[0] }}')" class="btn-sm-outline">
+                                    👁 View
+                                </button>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                                No reports found. Run a prediction to see results here.
+                            </td>
+                        </tr>
+
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     Server-side view context is encoded into data attributes on the
+     div below so that JavaScript can read them cleanly without any
+     template syntax sitting inside a raw script block.
+═══════════════════════════════════════════════════════════════════ -->
+
+        <!-- Server context bridge: Jinja2 writes view-state here; JS reads it -->
+        <div id="server-context" style="display:none;" data-has-result="{{ 'true' if result is defined else 'false' }}"
+            data-has-reports="{{ 'true' if reports is defined else 'false' }}"></div>
+
+        <script>
+
+            /* ── View switcher ─────────────────────────────────────────────────── */
+            function showView(v) {
+
+                var views = ['patient', 'upload', 'result', 'history'];
+
+                views.forEach(function (name) {
+                    var el = document.getElementById('view-' + name);
+                    if (el) {
+                        el.style.display = 'none';
+                    }
+                });
+
+                document.querySelectorAll('.nav-link').forEach(function (el) {
+                    el.classList.remove('active');
+                });
+
+                var target = document.getElementById('view-' + v);
+                if (target) {
+                    target.style.display = 'block';
+                }
+
+                var navEl = document.querySelector('.nav-' + v);
+                if (navEl) {
+                    navEl.classList.add('active');
+                }
+
+                /* Regenerate a fresh Patient ID every time the patient form is opened */
+                if (v === 'patient') {
+                    refreshPatientID();
+                }
+            }
+
+            /* ── Patient ID generator ──────────────────────────────────────────── */
+            function generatePatientID() {
+
+                var now = new Date();
+                var year = now.getFullYear();
+                var month = String(now.getMonth() + 1).padStart(2, '0');
+                var day = String(now.getDate()).padStart(2, '0');
+                var hour = String(now.getHours()).padStart(2, '0');
+                var min = String(now.getMinutes()).padStart(2, '0');
+                var rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+                return 'PT-' + year + month + day + '-' + hour + min + '-' + rand;
+            }
+
+            /* Writes a brand-new ID into the field and sessionStorage */
+            function refreshPatientID() {
+
+                var newId = generatePatientID();
+                var field = document.getElementById('pt_id');
+
+                if (field) {
+                    field.value = newId;
+                }
+
+                sessionStorage.setItem('ptid', newId);
+
+                /* Also keep the hidden upload form field in sync */
+                var hiddenId = document.getElementById('patient_id_hidden');
+                if (hiddenId) {
+                    hiddenId.value = newId;
+                }
+            }
+
+            /* ── Save patient and move to upload ──────────────────────────────── */
+            function savePatient() {
+
+                var pName = document.getElementById('pt_name').value.trim();
+
+                if (pName === '') {
+                    alert('Please enter the patient\'s full name before continuing.');
+                    document.getElementById('pt_name').focus();
+                    return;
+                }
+
+                var patientId = document.getElementById('pt_id').value;
+
+                sessionStorage.setItem('pt', pName);
+                sessionStorage.setItem('ptid', patientId);
+
+                /* Populate hidden fields in the upload form */
+                document.getElementById('patient_name_hidden').value = pName;
+                document.getElementById('patient_id_hidden').value = patientId;
+
+                /* Show contextual banner on the upload view */
+                var banner = document.getElementById('upload-patient-banner');
+                if (banner) {
+                    document.getElementById('upload-pt-name').textContent = pName;
+                    document.getElementById('upload-pt-id').textContent = patientId;
+                    banner.style.display = 'block';
+                }
+
+                showView('upload');
+            }
+
+            /* ── File name display ────────────────────────────────────────────── */
+            function updateFileName(input) {
+
+                if (input.files && input.files.length > 0) {
+                    document.getElementById('filename-txt').textContent = '✅ ' + input.files[0].name;
+                }
+            }
+
+            /* ── PDF download ─────────────────────────────────────────────────── */
+            function downloadPDF() {
+
+                var ptName =
+                    sessionStorage.getItem('pt') || 'Unknown_Profile';
+
+                var element = document.getElementById('pdf-content');
+
+                document.getElementById('dl-btn').style.display = 'none';
+                document.getElementById('dl-loading').style.display = 'block';
+                document.getElementById('pdf-title').style.display = 'block';
+
+                var opt = {
+                    margin: 0.5,
+                    filename: 'HepatoAI_Report_' + ptName.replace(/ /g, '_') + '.pdf',
+                    image: {
+                        type: 'jpeg',
+                        quality: 0.98
+                    },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true
+                    },
+                    jsPDF: {
+                        unit: 'in',
+                        format: 'letter',
+                        orientation: 'portrait'
+                    }
+                };
+
+                html2pdf()
+                    .set(opt)
+                    .from(element)
+                    .save()
+                    .then(function () {
+                        document.getElementById('dl-btn').style.display = 'inline-block';
+                        document.getElementById('dl-loading').style.display = 'none';
+                        document.getElementById('pdf-title').style.display = 'none';
+                    })
+                    .catch(function (error) {
+                        console.error('PDF Generation Error:', error);
+                        document.getElementById('dl-btn').style.display = 'inline-block';
+                        document.getElementById('dl-loading').style.display = 'none';
+                        document.getElementById('pdf-title').style.display = 'none';
+                    });
+            }
+
+            /* ── View past report ─────────────────────────────────────────────── */
+            function viewPastReport(reportId) {
+                window.location.href = '/view_report/' + reportId;
+            }
+
+            /* ── On page load ─────────────────────────────────────────────────── */
+            window.onload = function () {
+
+                /* Restore patient context from sessionStorage if available */
+                var pName = sessionStorage.getItem('pt') || '';
+                var patientId = sessionStorage.getItem('ptid') || generatePatientID();
+
+                if (document.getElementById('patient_name_hidden')) {
+                    document.getElementById('patient_name_hidden').value = pName;
+                }
+
+                if (document.getElementById('patient_id_hidden')) {
+                    document.getElementById('patient_id_hidden').value = patientId;
+                }
+
+                /* Stamp the report timestamp if on result view */
+                var tsEl = document.getElementById('report-timestamp');
+                if (tsEl) {
+                    tsEl.textContent = 'Report generated: ' + new Date().toLocaleString();
+                }
+
+                /* ── FIX: Route to the correct initial view by reading the
+                      server-context data attributes instead of embedding Jinja2
+                      inside <script> (which caused JS linter errors Ln 967-980). ── */
+                var ctx = document.getElementById('server-context');
+                var hasResult = ctx && ctx.getAttribute('data-has-result') === 'true';
+                var hasReports = ctx && ctx.getAttribute('data-has-reports') === 'true';
+
+                if (hasReports) {
+                    showView('history');
+                } else if (hasResult) {
+                    showView('result');
+                } else {
+                    showView('patient');
+                    /* Generate a fresh ID on first load of patient form */
+                    refreshPatientID();
+                }
+
+                /* Show upload banner if patient was already registered */
+                if (pName) {
+                    var banner = document.getElementById('upload-patient-banner');
+                    if (banner) {
+                        document.getElementById('upload-pt-name').textContent = pName;
+                        document.getElementById('upload-pt-id').textContent = patientId;
+                        banner.style.display = 'block';
+                    }
+                }
+            };
+
+        </script>
+
+        {% endif %}
+
+</body>
+
+</html>
